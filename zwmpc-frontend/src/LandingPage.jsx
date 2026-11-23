@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
-import { GoogleLogin } from '@react-oauth/google'; // Added Google Login
 
 export default function LandingPage() {
   const [view, setView] = useState('home'); // 'home', 'login', 'register'
@@ -36,22 +35,6 @@ export default function LandingPage() {
       }
     } catch (error) {
       setMessage(error.response?.data?.message || 'An error occurred');
-    }
-  };
-
-  // --- GOOGLE SIGN-IN HANDLER ---
-  const handleGoogleSuccess = async (credentialResponse) => {
-    try {
-      // Send the Google JWT to your backend for verification
-      const response = await axios.post(`${API_URL}/api/auth/google`, {
-        token: credentialResponse.credential
-      });
-      
-      localStorage.setItem('token', response.data.token);
-      localStorage.setItem('user', JSON.stringify(response.data.user)); 
-      navigate('/dashboard'); 
-    } catch (error) {
-      setMessage(error.response?.data?.message || 'Google authentication failed');
     }
   };
 
@@ -96,25 +79,6 @@ export default function LandingPage() {
             <button type="submit" style={styles.submitBtn}>Login</button>
           </form>
           
-          {/* --- GOOGLE LOGIN SECTION --- */}
-          <div style={{ display: 'flex', alignItems: 'center', width: '100%', margin: '20px 0' }}>
-            <div style={{ flex: 1, height: '1px', background: 'rgba(0,0,0,0.2)' }}></div>
-            <span style={{ margin: '0 10px', color: '#666', fontSize: '0.9rem', fontWeight: 'bold' }}>OR</span>
-            <div style={{ flex: 1, height: '1px', background: 'rgba(0,0,0,0.2)' }}></div>
-          </div>
-          
-          <div style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
-            <GoogleLogin
-              onSuccess={handleGoogleSuccess}
-              onError={() => setMessage('Google Login Failed')}
-              theme="outline"
-              shape="pill"
-              size="large"
-              width="100%"
-            />
-          </div>
-          {/* --------------------------- */}
-
           <p style={styles.toggleText} onClick={() => { setView('register'); setMessage(''); }}>
             Need an account? Register here.
           </p>
@@ -177,7 +141,7 @@ const styles = {
   pinkPanel: {
     position: 'absolute',
     top: 0, left: 0, right: 0, bottom: 0,
-    backgroundColor: '#f4a6b8',
+    backgroundColor: '#f4a6b8', // Light pink matching the building trim
     zIndex: -1,
     transition: 'clip-path 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55)',
   },
@@ -237,12 +201,14 @@ const styles = {
     width: '100%',
     maxWidth: '420px',
     padding: '40px',
-    background: 'rgba(255, 255, 255, 0.75)', // Slightly more opaque for better Google button contrast
+    // Stronger white glassmorphism to pop against the pink background
+    background: 'rgba(255, 255, 255, 0.65)', 
     backdropFilter: 'blur(20px)',
     WebkitBackdropFilter: 'blur(20px)',
     border: '1px solid rgba(255, 255, 255, 0.8)',
     borderRadius: '24px',
     boxShadow: '0 8px 32px rgba(0,0,0,0.15)',
+    // Smooth slide animation
     transition: 'transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55)',
     zIndex: 5,
     boxSizing: 'border-box',
@@ -253,7 +219,7 @@ const styles = {
     alignItems: 'center',
   },
   cardTitle: {
-    color: '#333', 
+    color: '#333', // Dark text for readability on white glass
     fontSize: '2rem',
     marginBottom: '20px',
     fontWeight: 'bold',
@@ -281,7 +247,7 @@ const styles = {
     marginTop: '10px',
     borderRadius: '8px',
     border: 'none',
-    background: '#d81b60', 
+    background: '#d81b60', // A deeper pink/maroon for the button
     color: 'white',
     fontSize: '1.1rem',
     fontWeight: 'bold',
