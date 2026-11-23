@@ -5,8 +5,6 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { exec } = require('child_process');
 const { verifyToken, requireRole } = require('./middleware');
-const { OAuth2Client } = require('google-auth-library');
-const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 require('dotenv').config();
 
@@ -730,52 +728,6 @@ app.put('/api/users/profile/me', verifyToken, async (req, res) => {
 app.use((err, req, res, next) => {
     console.error("🔥 GLOBAL ERROR:", err.stack);
     res.status(500).json({ error: "Internal Server Error", details: err.message });
-});
-
-app.post('/api/auth/google', async (req, res) => {
-    const { token } = req.body;
-
-    try {
-        // 1. Verify the token with Google
-        const ticket = await googleClient.verifyIdToken({
-            idToken: token,
-            audience: process.env.GOOGLE_CLIENT_ID,
-        });
-        const payload = ticket.getPayload();
-        const { sub, email, name, picture } = payload;
-
-        // 2. Find or create the user in your database
-        db.query('SELECT * FROM users WHERE google_sub = ?', [sub], (err, results) => {
-            if (err) return res.status(500).json({ error: err.message });
-
-            let user;
-            if (results.length > 0) {
-                // User exists, log them in
-                user = results[0];
-                // You could also update their last_login here
-            } else {
-                // Create a new user. Note: You might want to require admin approval for new Google users too.
-                const insertSql = 'INSERT INTO users (username, email, google_sub, role, is_approved) VALUES (?, ?, ?, ?, ?)';
-                db.query(insertSql, [name, email, sub, 'staff', TRUE], (err, result) => {
-                    if (err) return res.status(500).json({ error: err.message });
-                    user = { id: result.insertId, username: name, email, role: 'staff', branch_id: null };
-                    
-                    // After creating the user, send back your own JWT
-                    const myToken = jwt.sign({ id: user.id, role: user.role, branch_id: user.branch_id }, process.env.JWT_SECRET, { expiresIn: '1d' });
-                    return res.json({ token: myToken, user });
-                });
-                return;
-            }
-
-            // If user existed, send back your own JWT
-            const myToken = jwt.sign({ id: user.id, role: user.role, branch_id: user.branch_id }, process.env.JWT_SECRET, { expiresIn: '1d' });
-            res.json({ token: myToken, user });
-        });
-
-    } catch (error) {
-        console.error("🔥 GOOGLE AUTH ERROR:", error);
-        res.status(500).json({ error: 'Google authentication failed.' });
-    }
 });
 
 const PORT = process.env.PORT || 5000;
