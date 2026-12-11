@@ -56,7 +56,7 @@ export default function LandingPage() {
       <div style={styles.backgroundTint}></div>
 
       {/* Top Left Logo */}
-      <img src="/zwmpc-logo.jpg" alt="ZWMPC Logo" style={styles.logo} />
+      <img src="/zwmpc-logo.png" alt="ZWMPC Logo" style={styles.logo} />
 
       {/* Animated Pink Slanted Panel */}
       <div style={{ ...styles.pinkPanel, clipPath: clipPath }}></div>
