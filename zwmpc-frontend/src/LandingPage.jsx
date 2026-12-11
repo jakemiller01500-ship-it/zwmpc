@@ -180,7 +180,7 @@ const styles = {
   background: {
     position: 'absolute',
     top: 0, left: 0, right: 0, bottom: 0,
-    backgroundImage: 'url("/zwmpc-building.jpg")',
+    backgroundImage: 'url("/zwmpc-building.png")',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
     filter: 'brightness(0.75) saturate(1.05)',
