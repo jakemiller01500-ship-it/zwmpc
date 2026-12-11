@@ -48,8 +48,12 @@ export default function LandingPage() {
 
   return (
     <div style={styles.container}>
+      {/* Fonts + hover/focus states (inline styles can't do these) */}
+      <style>{globalCss}</style>
+
       {/* Background Image */}
       <div style={styles.background}></div>
+      <div style={styles.backgroundTint}></div>
 
       {/* Top Left Logo */}
       <img src="/zwmpc-logo.jpg" alt="ZWMPC Logo" style={styles.logo} />
@@ -62,55 +66,55 @@ export default function LandingPage() {
         <h1 style={styles.title}>ZWMPC Centralized System</h1>
         <p style={styles.subtitle}>Merchandising Monitoring and Management</p>
         <div style={styles.buttonGroup}>
-          <button style={styles.glassBtn} onClick={() => setView('login')}>Login</button>
-          <button style={styles.glassBtn} onClick={() => setView('register')}>Register</button>
+          <button className="zw-primary-btn" style={styles.primaryBtn} onClick={() => setView('login')}>Login</button>
+          <button className="zw-glass-btn" style={styles.glassBtn} onClick={() => setView('register')}>Register</button>
         </div>
       </div>
 
       {/* Login Card (Center-Left) */}
-      <div style={{ ...styles.slidingCard, left: '5%', transform: view === 'login' ? 'translateY(-50%) translateX(0)' : 'translateY(-50%) translateX(-150%)' }}>
+      <div style={{ ...styles.slidingCard, left: '5%', opacity: view === 'login' ? 1 : 0, pointerEvents: view === 'login' ? 'auto' : 'none', transform: view === 'login' ? 'translateY(-50%) translateX(0)' : 'translateY(-50%) translateX(-150%)' }}>
         <div style={styles.cardContent}>
           <h2 style={styles.cardTitle}>Welcome Back</h2>
           {message && <p style={styles.errorMsg}>{message}</p>}
           
           <form onSubmit={(e) => handleSubmit(e, true)} style={styles.form}>
-            <input type="email" name="email" placeholder="Email" onChange={handleChange} value={formData.email} required style={styles.input} />
-            <input type="password" name="password" placeholder="Password" onChange={handleChange} value={formData.password} required style={styles.input} />
-            <button type="submit" style={styles.submitBtn}>Login</button>
+            <input className="zw-input" type="email" name="email" placeholder="Email" onChange={handleChange} value={formData.email} required style={styles.input} />
+            <input className="zw-input" type="password" name="password" placeholder="Password" onChange={handleChange} value={formData.password} required style={styles.input} />
+            <button className="zw-submit-btn" type="submit" style={styles.submitBtn}>Login</button>
           </form>
           
-          <p style={styles.toggleText} onClick={() => { setView('register'); setMessage(''); }}>
+          <p className="zw-toggle" style={styles.toggleText} onClick={() => { setView('register'); setMessage(''); }}>
             Need an account? Register here.
           </p>
-          <p style={styles.backText} onClick={() => { setView('home'); setMessage(''); }}>
+          <p className="zw-back" style={styles.backText} onClick={() => { setView('home'); setMessage(''); }}>
             ← Back to Home
           </p>
         </div>
       </div>
 
       {/* Register Card (Center-Right) */}
-      <div style={{ ...styles.slidingCard, right: '5%', transform: view === 'register' ? 'translateY(-50%) translateX(0)' : 'translateY(-50%) translateX(150%)' }}>
+      <div style={{ ...styles.slidingCard, right: '5%', opacity: view === 'register' ? 1 : 0, pointerEvents: view === 'register' ? 'auto' : 'none', transform: view === 'register' ? 'translateY(-50%) translateX(0)' : 'translateY(-50%) translateX(150%)' }}>
         <div style={styles.cardContent}>
           <h2 style={styles.cardTitle}>Create Account</h2>
           {message && <p style={styles.errorMsg}>{message}</p>}
           
           <form onSubmit={(e) => handleSubmit(e, false)} style={styles.form}>
-            <input type="text" name="username" placeholder="Username" onChange={handleChange} value={formData.username} required style={styles.input} />
-            <input type="email" name="email" placeholder="Email" onChange={handleChange} value={formData.email} required style={styles.input} />
-            <input type="password" name="password" placeholder="Password" onChange={handleChange} value={formData.password} required style={styles.input} />
+            <input className="zw-input" type="text" name="username" placeholder="Username" onChange={handleChange} value={formData.username} required style={styles.input} />
+            <input className="zw-input" type="email" name="email" placeholder="Email" onChange={handleChange} value={formData.email} required style={styles.input} />
+            <input className="zw-input" type="password" name="password" placeholder="Password" onChange={handleChange} value={formData.password} required style={styles.input} />
             
-            <select name="role" value={formData.role} onChange={handleChange} required style={styles.input}>
+            <select className="zw-input" name="role" value={formData.role} onChange={handleChange} required style={{ ...styles.input, ...styles.select }}>
               <option value="staff" style={{color: 'black'}}>Staff</option>
               <option value="admin" style={{color: 'black'}}>Branch Admin</option>
             </select>
             
-            <button type="submit" style={styles.submitBtn}>Register Request</button>
+            <button className="zw-submit-btn" type="submit" style={styles.submitBtn}>Register Request</button>
           </form>
           
-          <p style={styles.toggleText} onClick={() => { setView('login'); setMessage(''); }}>
+          <p className="zw-toggle" style={styles.toggleText} onClick={() => { setView('login'); setMessage(''); }}>
             Already have an account? Login here.
           </p>
-          <p style={styles.backText} onClick={() => { setView('home'); setMessage(''); }}>
+          <p className="zw-back" style={styles.backText} onClick={() => { setView('home'); setMessage(''); }}>
             Back to Home →
           </p>
         </div>
@@ -120,6 +124,49 @@ export default function LandingPage() {
   );
 }
 
+// --- DESIGN TOKENS ---
+const colors = {
+  wine: '#3d0f23',        // deepest tone, used for text + overlay
+  plum: '#5a1a37',        // secondary text
+  roseDeep: '#a3174f',    // primary actions
+  rose: '#c9456f',        // accents
+  blush: '#f0a3b7',       // light end of the panel
+  mist: '#fff5f8',        // card surface
+};
+
+const fontDisplay = "'Bricolage Grotesque', 'Segoe UI', Arial, sans-serif";
+const fontBody = "'DM Sans', 'Segoe UI', Arial, sans-serif";
+const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+// --- GLOBAL CSS (fonts, hover, focus, reduced motion) ---
+const globalCss = `
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap');
+
+.zw-primary-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(163, 23, 79, 0.55); }
+.zw-glass-btn:hover { background: rgba(255, 255, 255, 0.28); transform: translateY(-2px); }
+.zw-primary-btn:active, .zw-glass-btn:active, .zw-submit-btn:active { transform: translateY(0); }
+
+.zw-submit-btn:hover { filter: brightness(1.08); box-shadow: 0 12px 24px rgba(163, 23, 79, 0.45); transform: translateY(-1px); }
+
+.zw-input::placeholder { color: rgba(90, 26, 55, 0.5); }
+.zw-input:focus { border-color: #c9456f; box-shadow: 0 0 0 4px rgba(201, 69, 111, 0.18); background: #ffffff; }
+
+.zw-toggle:hover { color: #3d0f23; text-decoration: underline; text-underline-offset: 4px; }
+.zw-back:hover { color: #3d0f23; }
+
+.zw-primary-btn:focus-visible, .zw-glass-btn:focus-visible, .zw-submit-btn:focus-visible {
+  outline: 3px solid #ffffff; outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .zw-primary-btn, .zw-glass-btn { padding-left: 32px !important; padding-right: 32px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0.01ms !important; }
+}
+`;
+
 // --- CSS STYLES ---
 const styles = {
   container: {
@@ -127,7 +174,8 @@ const styles = {
     width: '100vw',
     height: '100vh',
     overflow: 'hidden',
-    fontFamily: 'Arial, sans-serif',
+    fontFamily: fontBody,
+    color: colors.wine,
   },
   background: {
     position: 'absolute',
@@ -135,24 +183,33 @@ const styles = {
     backgroundImage: 'url("/zwmpc-building.jpg")',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
-    filter: 'brightness(0.7)',
+    filter: 'brightness(0.75) saturate(1.05)',
+    zIndex: -3,
+  },
+  // Deep wine wash over the photo so the white title stays readable
+  backgroundTint: {
+    position: 'absolute',
+    top: 0, left: 0, right: 0, bottom: 0,
+    background: 'linear-gradient(160deg, rgba(61, 15, 35, 0.55) 0%, rgba(61, 15, 35, 0.25) 55%, rgba(120, 20, 60, 0.45) 100%)',
     zIndex: -2,
   },
   pinkPanel: {
     position: 'absolute',
     top: 0, left: 0, right: 0, bottom: 0,
-    backgroundColor: '#f4a6b8', // Light pink matching the building trim
+    background: `linear-gradient(135deg, ${colors.blush} 0%, ${colors.rose} 100%)`,
     zIndex: -1,
-    transition: 'clip-path 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55)',
+    transition: `clip-path 0.9s ${ease}`,
   },
   logo: {
     position: 'absolute',
-    top: '20px',
-    left: '20px',
-    width: '120px',
-    height: '120px',
+    top: '24px',
+    left: '24px',
+    width: '104px',
+    height: '104px',
     borderRadius: '50%',
-    boxShadow: '0 4px 15px rgba(0,0,0,0.4)',
+    objectFit: 'cover',
+    border: '3px solid rgba(255, 255, 255, 0.85)',
+    boxShadow: '0 8px 24px rgba(61, 15, 35, 0.45)',
     zIndex: 10,
   },
   homeContainer: {
@@ -160,56 +217,78 @@ const styles = {
     top: '50%',
     left: '50%',
     transform: 'translate(-50%, -50%)',
+    width: 'min(92vw, 860px)',
     textAlign: 'center',
     color: 'white',
     transition: 'opacity 0.4s ease',
     zIndex: 1,
   },
   title: {
-    fontSize: '3.5rem',
-    margin: '0 0 10px 0',
-    textShadow: '2px 2px 10px rgba(0,0,0,0.8)',
-    letterSpacing: '2px',
+    fontFamily: fontDisplay,
+    fontSize: 'clamp(2.2rem, 6vw, 4.2rem)',
+    fontWeight: 800,
+    lineHeight: 1.05,
+    margin: '0 0 16px 0',
+    letterSpacing: '-0.02em',
+    textShadow: '0 4px 24px rgba(61, 15, 35, 0.7)',
   },
   subtitle: {
-    fontSize: '1.4rem',
-    marginBottom: '40px',
-    textShadow: '1px 1px 5px rgba(0,0,0,0.8)',
+    fontSize: 'clamp(1rem, 2.2vw, 1.3rem)',
+    fontWeight: 500,
+    letterSpacing: '0.02em',
+    marginBottom: '44px',
+    color: 'rgba(255, 240, 245, 0.95)',
+    textShadow: '0 2px 10px rgba(61, 15, 35, 0.7)',
   },
   buttonGroup: {
     display: 'flex',
-    gap: '30px',
+    gap: '20px',
     justifyContent: 'center',
+    flexWrap: 'wrap',
+  },
+  primaryBtn: {
+    padding: '16px 54px',
+    fontFamily: fontBody,
+    fontSize: '1.05rem',
+    fontWeight: 700,
+    letterSpacing: '0.03em',
+    color: 'white',
+    background: `linear-gradient(135deg, ${colors.rose} 0%, ${colors.roseDeep} 100%)`,
+    border: '1px solid rgba(255, 255, 255, 0.35)',
+    borderRadius: '999px',
+    cursor: 'pointer',
+    boxShadow: '0 10px 24px rgba(163, 23, 79, 0.45)',
+    transition: `transform 0.3s ${ease}, box-shadow 0.3s ease`,
   },
   glassBtn: {
-    padding: '15px 50px',
-    fontSize: '1.2rem',
-    fontWeight: 'bold',
+    padding: '16px 54px',
+    fontFamily: fontBody,
+    fontSize: '1.05rem',
+    fontWeight: 700,
+    letterSpacing: '0.03em',
     color: 'white',
-    background: 'rgba(255, 255, 255, 0.15)',
-    backdropFilter: 'blur(10px)',
-    WebkitBackdropFilter: 'blur(10px)',
-    border: '2px solid rgba(255, 255, 255, 0.5)',
-    borderRadius: '12px',
+    background: 'rgba(255, 255, 255, 0.14)',
+    backdropFilter: 'blur(12px)',
+    WebkitBackdropFilter: 'blur(12px)',
+    border: '1.5px solid rgba(255, 255, 255, 0.6)',
+    borderRadius: '999px',
     cursor: 'pointer',
-    boxShadow: '0 4px 15px rgba(0,0,0,0.3)',
-    transition: 'all 0.3s ease',
+    boxShadow: '0 8px 20px rgba(61, 15, 35, 0.3)',
+    transition: `transform 0.3s ${ease}, background 0.3s ease`,
   },
   slidingCard: {
     position: 'absolute',
     top: '50%',
-    width: '100%',
-    maxWidth: '420px',
-    padding: '40px',
-    // Stronger white glassmorphism to pop against the pink background
-    background: 'rgba(255, 255, 255, 0.65)', 
-    backdropFilter: 'blur(20px)',
-    WebkitBackdropFilter: 'blur(20px)',
-    border: '1px solid rgba(255, 255, 255, 0.8)',
-    borderRadius: '24px',
-    boxShadow: '0 8px 32px rgba(0,0,0,0.15)',
-    // Smooth slide animation
-    transition: 'transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55)',
+    width: 'min(420px, 90vw)',
+    padding: '40px 36px',
+    // Frosted blush glass, readable against the pink panel
+    background: 'rgba(255, 245, 248, 0.78)',
+    backdropFilter: 'blur(22px) saturate(1.3)',
+    WebkitBackdropFilter: 'blur(22px) saturate(1.3)',
+    border: '1px solid rgba(255, 255, 255, 0.9)',
+    borderRadius: '28px',
+    boxShadow: '0 24px 60px rgba(61, 15, 35, 0.35), inset 0 1px 0 rgba(255,255,255,0.8)',
+    transition: `transform 0.9s ${ease}, opacity 0.5s ease`,
     zIndex: 5,
     boxSizing: 'border-box',
   },
@@ -219,63 +298,80 @@ const styles = {
     alignItems: 'center',
   },
   cardTitle: {
-    color: '#333', // Dark text for readability on white glass
+    fontFamily: fontDisplay,
+    color: colors.wine,
     fontSize: '2rem',
-    marginBottom: '20px',
-    fontWeight: 'bold',
+    fontWeight: 800,
+    letterSpacing: '-0.01em',
+    margin: '0 0 24px 0',
   },
   form: {
     width: '100%',
     display: 'flex',
     flexDirection: 'column',
-    gap: '15px',
+    gap: '14px',
   },
   input: {
     width: '100%',
-    padding: '15px',
-    borderRadius: '8px',
-    border: '1px solid rgba(0,0,0,0.1)',
-    background: 'rgba(255, 255, 255, 0.9)',
+    padding: '14px 16px',
+    borderRadius: '12px',
+    border: '1.5px solid rgba(163, 23, 79, 0.16)',
+    background: 'rgba(255, 255, 255, 0.85)',
+    fontFamily: fontBody,
     fontSize: '1rem',
     boxSizing: 'border-box',
     outline: 'none',
-    color: '#333',
+    color: colors.wine,
+    transition: 'border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease',
+  },
+  select: {
+    cursor: 'pointer',
   },
   submitBtn: {
     width: '100%',
     padding: '15px',
-    marginTop: '10px',
-    borderRadius: '8px',
+    marginTop: '8px',
+    borderRadius: '12px',
     border: 'none',
-    background: '#d81b60', // A deeper pink/maroon for the button
+    background: `linear-gradient(135deg, ${colors.rose} 0%, ${colors.roseDeep} 100%)`,
     color: 'white',
-    fontSize: '1.1rem',
-    fontWeight: 'bold',
+    fontFamily: fontBody,
+    fontSize: '1.05rem',
+    fontWeight: 700,
+    letterSpacing: '0.02em',
     cursor: 'pointer',
-    boxShadow: '0 4px 10px rgba(0,0,0,0.2)',
-    transition: 'background 0.3s ease',
+    boxShadow: '0 8px 18px rgba(163, 23, 79, 0.35)',
+    transition: 'transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease',
   },
   toggleText: {
-    color: '#0066cc',
-    marginTop: '20px',
+    color: colors.roseDeep,
+    marginTop: '22px',
+    marginBottom: 0,
     cursor: 'pointer',
-    fontWeight: 'bold',
-    fontSize: '0.9rem',
+    fontWeight: 700,
+    fontSize: '0.92rem',
+    transition: 'color 0.2s ease',
   },
   backText: {
-    color: '#666',
+    color: colors.plum,
+    opacity: 0.8,
     marginTop: '10px',
+    marginBottom: 0,
     cursor: 'pointer',
     fontSize: '0.9rem',
+    transition: 'color 0.2s ease',
   },
   errorMsg: {
-    color: '#d32f2f',
-    background: 'rgba(255, 0, 0, 0.1)',
-    padding: '10px',
-    borderRadius: '5px',
+    color: '#9b1c31',
+    background: 'rgba(214, 51, 90, 0.12)',
+    border: '1px solid rgba(214, 51, 90, 0.3)',
+    padding: '10px 12px',
+    borderRadius: '10px',
     width: '100%',
+    boxSizing: 'border-box',
     textAlign: 'center',
-    marginBottom: '10px',
+    margin: '0 0 14px 0',
     fontSize: '0.9rem',
+    fontWeight: 500,
   }
 };
