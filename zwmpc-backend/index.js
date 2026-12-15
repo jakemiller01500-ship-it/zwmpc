@@ -582,24 +582,36 @@ app.get('/api/dashboard/analytics', verifyToken, (req, res) => {
     // Top 5 Selling Products
     const topProductsSql = `
         SELECT p.name, SUM(t.quantity) as total_sold 
-        FROM transactions t JOIN products p ON t.product_id = p.id 
+        FROM transactions t 
+        JOIN products p ON t.product_id = p.id 
         WHERE t.transaction_type = 'SALE' ${branchFilter}
-        GROUP BY p.id ORDER BY total_sold DESC LIMIT 5
+        GROUP BY p.id, p.name 
+        ORDER BY total_sold DESC 
+        LIMIT 5
     `;
 
-    // Sales Trend (Last 7 Days)
+    // Sales Trend (Last 7 Days) — ADDED alias "t"
     const salesTrendSql = `
-        SELECT DATE(created_at) as date, SUM(total_price) as revenue 
-        FROM transactions 
-        WHERE transaction_type = 'SALE' AND created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY) ${branchFilter}
-        GROUP BY DATE(created_at) ORDER BY date ASC
+        SELECT DATE(t.created_at) as date, SUM(t.total_price) as revenue 
+        FROM transactions t 
+        WHERE t.transaction_type = 'SALE' 
+          AND t.created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY) 
+          ${branchFilter}
+        GROUP BY DATE(t.created_at) 
+        ORDER BY date ASC
     `;
 
     db.query(topProductsSql, params, (err, topProducts) => {
-        if (err) return res.status(500).json({ error: err.message });
+        if (err) {
+            console.error('[analytics topProducts]', err);
+            return res.status(500).json({ error: err.message });
+        }
         
         db.query(salesTrendSql, params, (err, salesTrend) => {
-            if (err) return res.status(500).json({ error: err.message });
+            if (err) {
+                console.error('[analytics salesTrend]', err);
+                return res.status(500).json({ error: err.message });
+            }
             res.json({ topProducts, salesTrend });
         });
     });
