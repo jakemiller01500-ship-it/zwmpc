@@ -10,15 +10,30 @@ require('dotenv').config();
 
 const app = express();
 
-// Allow both the main production URL and any Vercel preview URL
+const ALLOWED_ORIGINS = [
+    'https://www.zwmpc.online',   // custom domain (with www)
+    'https://zwmpc.online',       // custom domain (apex, in case Vercel redirects)
+    'https://zwmpc.vercel.app',   // old vercel URL
+    'http://localhost:5173',      // local dev
+];
+
 app.use(cors({
-    origin: [
-        'https://www.zwmpc.online/', // Your main production URL
-        /\.vercel\.app$/            // Allows ANY url ending in .vercel.app (for previews)
-    ],
+    origin: (origin, callback) => {
+        // Allow requests with no Origin header (curl, Postman, health checks)
+        if (!origin) return callback(null, true);
+
+        // Allow explicit whitelist
+        if (ALLOWED_ORIGINS.includes(origin)) return callback(null, true);
+
+        // Allow any Vercel preview / deployment URL
+        if (origin.endsWith('.vercel.app')) return callback(null, true);
+
+        // Log blocked origins so they show up in Render Logs
+        console.warn('[CORS] Blocked origin:', origin);
+        return callback(new Error('Not allowed by CORS'));
+    },
     credentials: true
 }));
-app.use(express.json());
 
 // Database Connection (Aiven requires SSL)
 const db = mysql.createPool({
