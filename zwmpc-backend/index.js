@@ -521,60 +521,78 @@ app.get('/api/transactions', verifyToken, (req, res) => {
 
 // Process a New Transaction (Sale or Restock)
 app.post('/api/transactions', verifyToken, requireRole(['super_admin', 'admin', 'staff']), (req, res) => {
-    const { product_id, quantity, transaction_type } = req.body;
+    const { product_id, transaction_type } = req.body;
+    const quantity = Number(req.body.quantity);
     const user_id = req.user.id;
-    const branch_id = req.user.branch_id; // Staff/Admin are locked to their branch
-
-    // Super admin processing for a specific branch would need branch_id in req.body, 
-    // but for simplicity, let's assume Super Admin uses the app like a staff member for now.
+    const branch_id = req.user.branch_id;
 
     if (!branch_id) return res.status(400).json({ message: 'User is not assigned to a branch.' });
+    if (!product_id || !Number.isInteger(quantity) || quantity < 1) {
+        return res.status(400).json({ message: 'Invalid product or quantity.' });
+    }
+    if (!['SALE', 'RESTOCK'].includes(transaction_type)) {
+        return res.status(400).json({ message: 'Invalid transaction type.' });
+    }
 
-    // 1. Get the current product price and stock
-    db.query('SELECT price, stock_quantity FROM products WHERE id = ? AND branch_id = ?', [product_id, branch_id], (err, productResults) => {
+    // Grab ONE connection from the pool and use it for the whole transaction
+    db.getConnection((err, conn) => {
         if (err) return res.status(500).json({ error: err.message });
-        if (productResults.length === 0) return res.status(404).json({ message: 'Product not found in this branch.' });
 
-        const product = productResults[0];
-        let newStock = product.stock_quantity;
-        let total_price = 0;
-
-        // 2. Calculate new stock and total price
-        if (transaction_type === 'SALE') {
-            if (product.stock_quantity < quantity) {
-                return res.status(400).json({ message: 'Insufficient stock for this sale.' });
-            }
-            newStock -= quantity;
-            total_price = product.price * quantity;
-        } else if (transaction_type === 'RESTOCK') {
-            newStock += quantity;
-            total_price = product.price * quantity; // Cost of restocking
-        }
-
-        // 3. Use SQL Transaction (Atomic operation) to update stock and insert record
-        db.beginTransaction((err) => {
-            if (err) return res.status(500).json({ error: err.message });
-
-            // Update Product Stock
-            db.query('UPDATE products SET stock_quantity = ? WHERE id = ?', [newStock, product_id], (err) => {
-                if (err) {
-                    return db.rollback(() => res.status(500).json({ error: err.message }));
-                }
-
-                // Insert Transaction Record
-                const insertSql = 'INSERT INTO transactions (branch_id, product_id, user_id, quantity, transaction_type, total_price) VALUES (?, ?, ?, ?, ?, ?)';
-                db.query(insertSql, [branch_id, product_id, user_id, quantity, transaction_type, total_price], (err) => {
-                    if (err) {
-                        return db.rollback(() => res.status(500).json({ error: err.message }));
-                    }
-                    
-                    // Commit both changes to the database
-                    db.commit((err) => {
-                        if (err) return db.rollback(() => res.status(500).json({ error: err.message }));
-                        res.status(201).json({ message: 'Transaction processed successfully!' });
-                    });
-                });
+        const fail = (status, payload) => {
+            conn.rollback(() => {
+                conn.release();
+                res.status(status).json(payload);
             });
+        };
+
+        conn.beginTransaction((err) => {
+            if (err) { conn.release(); return res.status(500).json({ error: err.message }); }
+
+            // Lock the product row while we read + update it
+            conn.query(
+                'SELECT price, stock_quantity FROM products WHERE id = ? AND branch_id = ? FOR UPDATE',
+                [product_id, branch_id],
+                (err, productResults) => {
+                    if (err) return fail(500, { error: err.message });
+                    if (productResults.length === 0) return fail(404, { message: 'Product not found in this branch.' });
+
+                    const product = productResults[0];
+                    let newStock;
+                    let total_price = product.price * quantity;
+
+                    if (transaction_type === 'SALE') {
+                        if (product.stock_quantity < quantity) {
+                            return fail(400, { message: 'Insufficient stock for this sale.' });
+                        }
+                        newStock = product.stock_quantity - quantity;
+                    } else {
+                        newStock = product.stock_quantity + quantity;
+                    }
+
+                    conn.query(
+                        'UPDATE products SET stock_quantity = ? WHERE id = ?',
+                        [newStock, product_id],
+                        (err) => {
+                            if (err) return fail(500, { error: err.message });
+
+                            const insertSql = 'INSERT INTO transactions (branch_id, product_id, user_id, quantity, transaction_type, total_price) VALUES (?, ?, ?, ?, ?, ?)';
+                            conn.query(
+                                insertSql,
+                                [branch_id, product_id, user_id, quantity, transaction_type, total_price],
+                                (err) => {
+                                    if (err) return fail(500, { error: err.message });
+
+                                    conn.commit((err) => {
+                                        if (err) return fail(500, { error: err.message });
+                                        conn.release();
+                                        res.status(201).json({ message: 'Transaction processed successfully!' });
+                                    });
+                                }
+                            );
+                        }
+                    );
+                }
+            );
         });
     });
 });
@@ -768,6 +786,13 @@ app.put('/api/users/profile/me', verifyToken, async (req, res) => {
 app.use((err, req, res, next) => {
     console.error("🔥 GLOBAL ERROR:", err.stack);
     res.status(500).json({ error: "Internal Server Error", details: err.message });
+});
+
+process.on('uncaughtException', (err) => {
+    console.error('🔥 UNCAUGHT EXCEPTION:', err);
+});
+process.on('unhandledRejection', (err) => {
+    console.error('🔥 UNHANDLED REJECTION:', err);
 });
 
 const PORT = process.env.PORT || 5000;
