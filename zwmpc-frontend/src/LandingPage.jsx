@@ -63,8 +63,8 @@ export default function LandingPage() {
 
       {/* Home Screen (Buttons) */}
       <div style={{ ...styles.homeContainer, opacity: view === 'home' ? 1 : 0, pointerEvents: view === 'home' ? 'auto' : 'none' }}>
-        <h1 style={styles.title}>ZWMPC Centralized System</h1>
-        <p style={styles.subtitle}>Merchandising Monitoring and Management</p>
+        <h1 className="zw-title" style={styles.title}>ZWMPC Centralized System</h1>
+        <p className="zw-subtitle" style={styles.subtitle}>Merchandising Monitoring and Management</p>
         <div style={styles.buttonGroup}>
           <button className="zw-primary-btn" style={styles.primaryBtn} onClick={() => setView('login')}>Login</button>
           <button className="zw-glass-btn" style={styles.glassBtn} onClick={() => setView('register')}>Register</button>
@@ -141,6 +141,8 @@ const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
 // --- GLOBAL CSS (fonts, hover, focus, reduced motion) ---
 const globalCss = `
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap');
+
+.zw-title, .zw-subtitle { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
 
 .zw-primary-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(163, 23, 79, 0.55); }
 .zw-glass-btn:hover { background: rgba(255, 255, 255, 0.28); transform: translateY(-2px); }
@@ -229,6 +231,7 @@ const styles = {
     fontWeight: 800,
     lineHeight: 1.05,
     margin: '0 0 16px 0',
+    color: '#ffffff',
     letterSpacing: '-0.02em',
     textShadow: '0 4px 24px rgba(61, 15, 35, 0.7)',
   },
@@ -237,7 +240,7 @@ const styles = {
     fontWeight: 500,
     letterSpacing: '0.02em',
     marginBottom: '44px',
-    color: 'rgba(255, 240, 245, 0.95)',
+    color: '#ffffff',
     textShadow: '0 2px 10px rgba(61, 15, 35, 0.7)',
   },
   buttonGroup: {
