@@ -35,6 +35,19 @@ app.use(cors({
     credentials: true
 }));
 
+app.use(cors({
+    origin: (origin, callback) => {
+        if (!origin) return callback(null, true);
+        if (ALLOWED_ORIGINS.includes(origin)) return callback(null, true);
+        if (origin.endsWith('.vercel.app')) return callback(null, true);
+        console.warn('[CORS] Blocked origin:', origin);
+        return callback(new Error('Not allowed by CORS'));
+    },
+    credentials: true
+}));
+
+app.use(express.json({ limit: '10mb' }));
+
 // Database Connection (Aiven requires SSL)
 const db = mysql.createPool({
     host: process.env.DB_HOST,
