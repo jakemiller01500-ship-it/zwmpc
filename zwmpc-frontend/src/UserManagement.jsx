@@ -108,6 +108,8 @@ export default function UserManagement() {
 
   return (
     <div>
+      <style>{localCss}</style>
+
       <h2 className="page-title">User Management</h2>
       
       <div className="theme-table-container">
@@ -124,68 +126,80 @@ export default function UserManagement() {
           </thead>
           <tbody>
             {users.length === 0 ? (
-              <tr><td colSpan="6" style={{ padding: '20px', textAlign: 'center' }}>No users found.</td></tr>
+              <tr><td colSpan="6" style={s.emptyCell}>No users found.</td></tr>
             ) : (
               users.map(u => (
                 <tr key={u.id}>
-                  <td style={{ fontWeight: 'bold' }}>{u.username}</td>
+                  <td>
+                    <div style={s.userCell}>
+                      <span style={s.avatar}>{u.username.charAt(0).toUpperCase()}</span>
+                      <span style={{ fontWeight: 700, color: 'var(--text-dark)' }}>{u.username}</span>
+                    </div>
+                  </td>
                   <td style={{ color: 'var(--text-muted)' }}>{u.email}</td>
                   <td>
-                    <strong style={{ color: u.role === 'super_admin' ? '#d32f2f' : 'var(--dark-pink)' }}>
+                    <strong style={{
+                      ...s.rolePill,
+                      color: u.role === 'super_admin' ? '#d32f2f' : 'var(--dark-pink)',
+                      background: u.role === 'super_admin' ? '#fde8e8' : '#fde4eb',
+                    }}>
                       {u.role.toUpperCase()}
                     </strong>
                   </td>
                   
                   {/* Branch Column */}
                   <td>
-                    {u.is_approved ? (u.branch_name || <span style={{ color: '#d32f2f', fontWeight: 'bold' }}>UNASSIGNED</span>) : (
+                    {u.is_approved ? (u.branch_name || <span style={s.unassigned}>UNASSIGNED</span>) : (
                       currentUser.role === 'super_admin' && u.role !== 'super_admin' ? (
                         <select 
                           onChange={(e) => setSelectedBranches({...selectedBranches, [u.id]: e.target.value})}
                           defaultValue=""
                           className="theme-input"
-                          style={{ padding: '8px', width: '150px' }}
+                          style={{ padding: '8px 36px 8px 12px', width: '160px', fontSize: '0.88rem' }}
                         >
                           <option value="">-- Assign --</option>
                           {branches.filter(b => b.is_active).map(b => <option key={b.id} value={b.id}>{b.branch_name}</option>)}
                         </select>
-                      ) : 'Pending'
+                      ) : <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>Pending</span>
                     )}
                   </td>
 
                   {/* Status Column */}
                   <td>
                     <span style={{ 
-                      padding: '6px 12px', borderRadius: '20px', fontSize: '0.8em', fontWeight: 'bold',
+                      ...s.statusPill,
                       background: u.is_approved ? '#e8f5e9' : '#fff8e1', 
                       color: u.is_approved ? '#2e7d32' : '#f57f17',
                       border: u.is_approved ? '1px solid #a5d6a7' : '1px solid #ffe082'
                     }}>
+                      <span style={{ ...s.statusDot, background: u.is_approved ? '#2e7d32' : '#f57f17' }}></span>
                       {u.is_approved ? 'APPROVED' : 'PENDING'}
                     </span>
                   </td>
 
                   {/* Actions Column */}
-                  <td style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <td>
+                    <div style={s.actions}>
                     
-                    {!u.is_approved && (
-                      <>
-                        <button onClick={() => handleApprove(u.id, u.role)} className="btn-success" style={{ padding: '6px 12px', fontSize: '0.9rem' }}>Approve</button>
-                        <button onClick={() => triggerReject(u.id)} className="btn-danger" style={{ padding: '6px 12px', fontSize: '0.9rem' }}>Reject</button>
-                      </>
-                    )}
+                      {!u.is_approved && (
+                        <>
+                          <button onClick={() => handleApprove(u.id, u.role)} className="btn-success" style={s.smallBtn}>Approve</button>
+                          <button onClick={() => triggerReject(u.id)} className="btn-danger" style={s.smallBtn}>Reject</button>
+                        </>
+                      )}
 
-                    {u.is_approved && currentUser.role === 'super_admin' && parseInt(currentUser.id) !== parseInt(u.id) && (
-                      <button onClick={() => openEditModal(u)} className="btn-primary" style={{ padding: '6px 12px', fontSize: '0.9rem' }}>
-                        Edit
-                      </button>
-                    )}
+                      {u.is_approved && currentUser.role === 'super_admin' && parseInt(currentUser.id) !== parseInt(u.id) && (
+                        <button onClick={() => openEditModal(u)} className="btn-primary" style={s.smallBtn}>
+                          Edit
+                        </button>
+                      )}
 
-                    {currentUser.role === 'super_admin' && parseInt(currentUser.id) !== parseInt(u.id) && (
-                      <button onClick={() => triggerDelete(u.id)} className="btn-danger" style={{ background: '#d32f2f', padding: '6px 12px', fontSize: '0.9rem' }}>
-                        Delete
-                      </button>
-                    )}
+                      {currentUser.role === 'super_admin' && parseInt(currentUser.id) !== parseInt(u.id) && (
+                        <button onClick={() => triggerDelete(u.id)} className="btn-danger" style={s.smallBtn}>
+                          Delete
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))
@@ -204,18 +218,23 @@ export default function UserManagement() {
 
       {/* --- EDIT USER MODAL --- */}
       {editingUser && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(3px)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000 }}>
-          <div style={{ background: 'white', padding: '30px', borderRadius: '12px', maxWidth: '400px', width: '100%', boxShadow: '0 10px 25px rgba(0,0,0,0.2)' }}>
+        <div className="zw-overlay" style={s.overlay}>
+          <div className="zw-modal" style={s.modal}>
             
-            <h3 style={{ marginTop: 0, color: 'var(--dark-pink)', borderBottom: '2px solid #fdf2f5', paddingBottom: '10px' }}>
-              Edit User: {editingUser.username}
-            </h3>
+            <div style={s.modalHeader}>
+              <span style={{ ...s.avatar, width: '44px', height: '44px', fontSize: '1.1rem' }}>
+                {editingUser.username.charAt(0).toUpperCase()}
+              </span>
+              <h3 style={s.modalTitle}>
+                Edit User: {editingUser.username}
+              </h3>
+            </div>
             
-            {editError && <p style={{ color: '#d32f2f', background: '#ffebee', padding: '10px', borderRadius: '5px', fontWeight: 'bold', fontSize: '0.9rem' }}>{editError}</p>}
+            {editError && <p style={s.errorBox}>{editError}</p>}
             
-            <form onSubmit={handleEditSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px', marginTop: '20px' }}>
+            <form onSubmit={handleEditSubmit} style={s.form}>
               <div>
-                <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '0.9rem' }}>System Role</label>
+                <label style={s.label}>System Role</label>
                 <select 
                   value={editFormData.role} 
                   onChange={(e) => setEditFormData({...editFormData, role: e.target.value})}
@@ -229,7 +248,7 @@ export default function UserManagement() {
 
               {editFormData.role !== 'super_admin' && (
                 <div>
-                  <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '0.9rem' }}>Assign Branch</label>
+                  <label style={s.label}>Assign Branch</label>
                   <select 
                     value={editFormData.branch_id} 
                     onChange={(e) => setEditFormData({...editFormData, branch_id: e.target.value})}
@@ -241,7 +260,7 @@ export default function UserManagement() {
                 </div>
               )}
 
-              <div style={{ display: 'flex', gap: '10px', marginTop: '15px' }}>
+              <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
                 <button type="button" onClick={() => setEditingUser(null)} className="btn-secondary" style={{ flex: 1 }}>
                   Cancel
                 </button>
@@ -256,3 +275,142 @@ export default function UserManagement() {
     </div>
   );
 }
+
+// --- LOCAL CSS (modal entrance animation) ---
+const localCss = `
+@keyframes zw-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes zw-pop { from { opacity: 0; transform: translateY(16px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.zw-overlay { animation: zw-fade 0.25s ease; }
+.zw-modal { animation: zw-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+`;
+
+// --- STYLES ---
+const s = {
+  emptyCell: {
+    padding: '48px 20px',
+    textAlign: 'center',
+    color: 'var(--text-muted)',
+    fontStyle: 'italic',
+  },
+  userCell: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '12px',
+  },
+  avatar: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '36px',
+    height: '36px',
+    borderRadius: '50%',
+    background: 'linear-gradient(135deg, #c9456f 0%, #a3174f 100%)',
+    color: '#ffffff',
+    fontWeight: 700,
+    fontSize: '0.95rem',
+    boxShadow: '0 4px 10px rgba(163, 23, 79, 0.28)',
+    flexShrink: 0,
+  },
+  rolePill: {
+    display: 'inline-block',
+    padding: '5px 12px',
+    borderRadius: '999px',
+    fontSize: '0.74rem',
+    letterSpacing: '0.06em',
+  },
+  unassigned: {
+    color: '#d32f2f',
+    background: '#fde8e8',
+    fontWeight: 700,
+    fontSize: '0.74rem',
+    letterSpacing: '0.06em',
+    padding: '5px 12px',
+    borderRadius: '999px',
+  },
+  statusPill: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '7px',
+    padding: '6px 14px',
+    borderRadius: '999px',
+    fontSize: '0.74rem',
+    fontWeight: 700,
+    letterSpacing: '0.06em',
+  },
+  statusDot: {
+    width: '7px',
+    height: '7px',
+    borderRadius: '50%',
+  },
+  actions: {
+    display: 'flex',
+    gap: '8px',
+    flexWrap: 'wrap',
+  },
+  smallBtn: {
+    padding: '7px 16px',
+    fontSize: '0.84rem',
+    borderRadius: '999px',
+  },
+  overlay: {
+    position: 'fixed',
+    top: 0, left: 0, right: 0, bottom: 0,
+    background: 'rgba(61, 15, 35, 0.5)',
+    backdropFilter: 'blur(6px)',
+    WebkitBackdropFilter: 'blur(6px)',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: '20px',
+    boxSizing: 'border-box',
+    zIndex: 1000,
+  },
+  modal: {
+    background: '#ffffff',
+    padding: '32px',
+    borderRadius: '24px',
+    maxWidth: '420px',
+    width: '100%',
+    boxSizing: 'border-box',
+    boxShadow: '0 30px 70px rgba(61, 15, 35, 0.35)',
+    border: '1px solid #f6e1e8',
+  },
+  modalHeader: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '14px',
+    paddingBottom: '16px',
+    borderBottom: '1px solid var(--border-color)',
+  },
+  modalTitle: {
+    margin: 0,
+    color: 'var(--wine)',
+    fontSize: '1.15rem',
+    lineHeight: 1.25,
+  },
+  errorBox: {
+    color: '#9b1c31',
+    background: 'rgba(214, 51, 90, 0.1)',
+    border: '1px solid rgba(214, 51, 90, 0.3)',
+    padding: '10px 14px',
+    borderRadius: '12px',
+    fontWeight: 600,
+    fontSize: '0.88rem',
+    margin: '18px 0 0 0',
+  },
+  form: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '16px',
+    marginTop: '20px',
+  },
+  label: {
+    display: 'block',
+    marginBottom: '6px',
+    fontWeight: 700,
+    fontSize: '0.78rem',
+    textTransform: 'uppercase',
+    letterSpacing: '0.08em',
+    color: 'var(--plum)',
+  },
+};

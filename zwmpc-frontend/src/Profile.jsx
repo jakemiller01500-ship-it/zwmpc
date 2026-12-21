@@ -81,46 +81,48 @@ export default function Profile() {
 
   return (
     <div>
+      <style>{localCss}</style>
+
       <h2 className="page-title">My Profile</h2>
       
       {message.text && (
         <div style={{ 
-          padding: '15px', borderRadius: '8px', marginBottom: '20px', fontWeight: 'bold',
+          ...styles.banner,
           background: message.type === 'success' ? '#e8f5e9' : '#ffebee',
-          color: message.type === 'success' ? '#2e7d32' : '#d32f2f'
+          color: message.type === 'success' ? '#2e7d32' : '#d32f2f',
+          border: message.type === 'success' ? '1px solid #a5d6a7' : '1px solid #ffcdd2',
         }}>
           {message.text}
         </div>
       )}
 
-      <div className="theme-card" style={{ maxWidth: '800px' }}>
-        <form onSubmit={handleSubmit} style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '30px' }}>
+      <div className="theme-card" style={{ maxWidth: '880px', padding: '36px' }}>
+        <form onSubmit={handleSubmit} className="zw-profile-grid">
           
           {/* Left Column: Profile Picture */}
-          <div style={{ textAlign: 'center' }}>
-            <div style={{ 
-              width: '150px', height: '150px', borderRadius: '50%', 
-              background: 'var(--primary-pink)', margin: '0 auto 15px auto',
-              display: 'flex', justifyContent: 'center', alignItems: 'center',
-              overflow: 'hidden', border: '4px solid white', boxShadow: '0 4px 10px rgba(0,0,0,0.1)'
-            }}>
+          <div style={styles.photoPanel}>
+            <div style={styles.avatar}>
               {formData.profile_picture ? (
                 <img src={formData.profile_picture} alt="Profile" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               ) : (
-                <span style={{ fontSize: '4rem', color: 'white', fontWeight: 'bold' }}>
+                <span style={styles.avatarLetter}>
                   {formData.username.charAt(0).toUpperCase()}
                 </span>
               )}
             </div>
-            <label className="btn-secondary" style={{ cursor: 'pointer', padding: '10px 15px', display: 'inline-block', fontSize: '0.9rem' }}>
+            <label className="btn-secondary" style={styles.uploadBtn}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
               Upload Photo
               <input type="file" accept="image/*" onChange={handleImageChange} style={{ display: 'none' }} />
             </label>
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '10px' }}>Max size: 2MB</p>
+            <p style={styles.hint}>Max size: 2MB</p>
           </div>
 
           {/* Right Column: Form Details */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+          <div style={styles.details}>
             <div>
               <label style={styles.label}>Username</label>
               <input type="text" name="username" value={formData.username} onChange={handleChange} required className="theme-input" />
@@ -136,10 +138,10 @@ export default function Profile() {
               <input type="text" name="contact_number" value={formData.contact_number} onChange={handleChange} placeholder="e.g. 09123456789" className="theme-input" />
             </div>
 
-            <hr style={{ border: 'none', borderTop: '1px solid var(--border-color)', margin: '10px 0' }} />
-            <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-muted)' }}>Leave password blank if you do not want to change it.</p>
+            <hr style={{ border: 'none', borderTop: '1px solid var(--border-color)', margin: '8px 0 0 0' }} />
+            <p style={styles.note}>Leave password blank if you do not want to change it.</p>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
+            <div className="zw-password-grid">
               <div>
                 <label style={styles.label}>New Password</label>
                 <input type="password" name="password" value={formData.password} onChange={handleChange} placeholder="••••••••" className="theme-input" />
@@ -150,7 +152,7 @@ export default function Profile() {
               </div>
             </div>
 
-            <button type="submit" className="btn-primary" style={{ marginTop: '20px' }}>Save Changes</button>
+            <button type="submit" className="btn-primary" style={{ marginTop: '16px', padding: '14px 20px' }}>Save Changes</button>
           </div>
         </form>
       </div>
@@ -158,6 +160,97 @@ export default function Profile() {
   );
 }
 
+// --- LOCAL CSS (responsive grids) ---
+const localCss = `
+.zw-profile-grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 36px;
+  align-items: start;
+}
+.zw-password-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+@media (max-width: 720px) {
+  .zw-profile-grid { grid-template-columns: 1fr; gap: 24px; }
+  .zw-password-grid { grid-template-columns: 1fr; }
+}
+`;
+
 const styles = {
-  label: { display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '0.9rem', color: 'var(--text-dark)' }
+  label: {
+    display: 'block',
+    marginBottom: '6px',
+    fontWeight: 700,
+    fontSize: '0.76rem',
+    textTransform: 'uppercase',
+    letterSpacing: '0.08em',
+    color: 'var(--plum)',
+  },
+  banner: {
+    padding: '14px 18px',
+    borderRadius: '14px',
+    marginBottom: '20px',
+    fontWeight: 600,
+    fontSize: '0.92rem',
+    maxWidth: '880px',
+    boxSizing: 'border-box',
+  },
+  photoPanel: {
+    textAlign: 'center',
+    padding: '28px 18px',
+    borderRadius: '20px',
+    background: 'linear-gradient(180deg, #fff5f8 0%, #fde4eb 100%)',
+    border: '1px solid #f6cfdb',
+  },
+  avatar: {
+    width: '150px',
+    height: '150px',
+    borderRadius: '50%',
+    background: 'linear-gradient(135deg, #f0a3b7 0%, #a3174f 100%)',
+    margin: '0 auto 20px auto',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    overflow: 'hidden',
+    border: '4px solid white',
+    boxShadow: '0 0 0 4px #f0a3b7, 0 14px 30px rgba(163, 23, 79, 0.3)',
+  },
+  avatarLetter: {
+    fontSize: '4rem',
+    color: 'white',
+    fontWeight: 800,
+    fontFamily: 'var(--font-display)',
+  },
+  uploadBtn: {
+    cursor: 'pointer',
+    padding: '10px 20px',
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '8px',
+    fontSize: '0.88rem',
+    borderRadius: '999px',
+  },
+  hint: {
+    fontSize: '0.8rem',
+    color: 'var(--text-muted)',
+    marginTop: '12px',
+    marginBottom: 0,
+  },
+  details: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '16px',
+  },
+  note: {
+    margin: 0,
+    fontSize: '0.88rem',
+    color: 'var(--text-muted)',
+    background: '#fdf2f5',
+    padding: '10px 14px',
+    borderRadius: '10px',
+    borderLeft: '3px solid var(--primary-pink)',
+  },
 };

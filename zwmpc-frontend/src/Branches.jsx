@@ -70,14 +70,22 @@ export default function Branches() {
       
       {user.role === 'super_admin' && (
         <div className="theme-card">
-          <h3 style={{ marginTop: 0, color: 'var(--text-dark)' }}>Add New Branch</h3>
+          <h3 style={s.cardTitle}>
+            <span style={s.titleChip}>＋</span>
+            Add New Branch
+          </h3>
           {message && (
-            <p style={{ color: message.includes('success') ? '#2e7d32' : '#d32f2f', background: message.includes('success') ? '#e8f5e9' : '#ffebee', padding: '10px', borderRadius: '5px', fontWeight: 'bold' }}>{message}</p>
+            <p style={{
+              ...s.message,
+              color: message.includes('success') ? '#2e7d32' : '#d32f2f',
+              background: message.includes('success') ? '#e8f5e9' : '#ffebee',
+              border: message.includes('success') ? '1px solid #a5d6a7' : '1px solid #ffcdd2',
+            }}>{message}</p>
           )}
-          <form onSubmit={handleSubmit} style={{ display: 'flex', gap: '15px', flexWrap: 'wrap' }}>
+          <form onSubmit={handleSubmit} style={s.form}>
             <input type="text" placeholder="Branch Name" required value={formData.branch_name} onChange={(e) => setFormData({...formData, branch_name: e.target.value})} className="theme-input" style={{ flex: 1, minWidth: '250px' }} />
             <input type="text" placeholder="Location" required value={formData.location} onChange={(e) => setFormData({...formData, location: e.target.value})} className="theme-input" style={{ flex: 1, minWidth: '250px' }} />
-            <button type="submit" className="btn-primary" style={{ whiteSpace: 'nowrap' }}>Add Branch</button>
+            <button type="submit" className="btn-primary" style={{ whiteSpace: 'nowrap', padding: '12px 28px' }}>Add Branch</button>
           </form>
         </div>
       )}
@@ -95,33 +103,47 @@ export default function Branches() {
           </thead>
           <tbody>
             {branches.length === 0 ? (
-              <tr><td colSpan={user.role === 'super_admin' ? "5" : "4"} style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted)' }}>No branches found.</td></tr>
+              <tr><td colSpan={user.role === 'super_admin' ? "5" : "4"} style={s.emptyCell}>No branches found.</td></tr>
             ) : (
               branches.map(b => (
                 <tr key={b.id}>
-                  <td style={{ color: 'var(--text-muted)' }}>#{b.id}</td>
-                  <td style={{ fontWeight: 'bold', color: b.is_active ? 'var(--dark-pink)' : '#999' }}>
-                    {b.branch_name}
+                  <td>
+                    <span style={s.idPill}>#{b.id}</span>
                   </td>
-                  <td>{b.location}</td>
+                  <td>
+                    <div style={s.nameCell}>
+                      <span style={{
+                        ...s.branchChip,
+                        background: b.is_active ? 'linear-gradient(135deg, #c9456f 0%, #a3174f 100%)' : 'linear-gradient(135deg, #c9b3bb 0%, #9d8590 100%)',
+                        boxShadow: b.is_active ? '0 4px 10px rgba(163, 23, 79, 0.28)' : 'none',
+                      }}>🏢</span>
+                      <span style={{ fontWeight: 700, color: b.is_active ? 'var(--dark-pink)' : '#999' }}>
+                        {b.branch_name}
+                      </span>
+                    </div>
+                  </td>
+                  <td style={{ color: 'var(--text-muted)' }}>{b.location}</td>
                   <td>
                     <span style={{ 
-                      padding: '6px 12px', borderRadius: '20px', fontSize: '0.8em', fontWeight: 'bold',
+                      ...s.statusPill,
                       background: b.is_active ? '#e8f5e9' : '#ffebee', 
                       color: b.is_active ? '#2e7d32' : '#d32f2f',
                       border: b.is_active ? '1px solid #a5d6a7' : '1px solid #ffcdd2'
                     }}>
+                      <span style={{ ...s.statusDot, background: b.is_active ? '#2e7d32' : '#d32f2f' }}></span>
                       {b.is_active ? 'ACTIVE' : 'INACTIVE'}
                     </span>
                   </td>
                   {user.role === 'super_admin' && (
-                    <td style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                      <button onClick={() => handleToggleStatus(b.id)} className={b.is_active ? "btn-secondary" : "btn-success"} style={{ padding: '6px 12px', fontSize: '0.9rem' }}>
-                        {b.is_active ? 'Set Inactive' : 'Set Active'}
-                      </button>
-                      <button onClick={() => triggerDelete(b)} className="btn-danger" style={{ padding: '6px 12px', fontSize: '0.9rem' }}>
-                        Delete
-                      </button>
+                    <td>
+                      <div style={s.actions}>
+                        <button onClick={() => handleToggleStatus(b.id)} className={b.is_active ? "btn-secondary" : "btn-success"} style={s.smallBtn}>
+                          {b.is_active ? 'Set Inactive' : 'Set Active'}
+                        </button>
+                        <button onClick={() => triggerDelete(b)} className="btn-danger" style={s.smallBtn}>
+                          Delete
+                        </button>
+                      </div>
                     </td>
                   )}
                 </tr>
@@ -141,3 +163,97 @@ export default function Branches() {
     </div>
   );
 }
+
+// --- STYLES ---
+const s = {
+  cardTitle: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '12px',
+    marginTop: 0,
+    marginBottom: '20px',
+    color: 'var(--text-dark)',
+    fontSize: '1.15rem',
+  },
+  titleChip: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '32px',
+    height: '32px',
+    borderRadius: '10px',
+    background: 'linear-gradient(135deg, #c9456f 0%, #a3174f 100%)',
+    color: '#ffffff',
+    fontSize: '1.1rem',
+    fontWeight: 700,
+    boxShadow: '0 4px 10px rgba(163, 23, 79, 0.28)',
+  },
+  message: {
+    padding: '10px 14px',
+    borderRadius: '12px',
+    fontWeight: 600,
+    fontSize: '0.9rem',
+    margin: '0 0 16px 0',
+  },
+  form: {
+    display: 'flex',
+    gap: '15px',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+  },
+  emptyCell: {
+    padding: '48px 20px',
+    textAlign: 'center',
+    color: 'var(--text-muted)',
+    fontStyle: 'italic',
+  },
+  idPill: {
+    display: 'inline-block',
+    padding: '4px 10px',
+    borderRadius: '8px',
+    background: '#fdf2f5',
+    color: 'var(--text-muted)',
+    fontSize: '0.82rem',
+    fontWeight: 700,
+  },
+  nameCell: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '12px',
+  },
+  branchChip: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '36px',
+    height: '36px',
+    borderRadius: '10px',
+    fontSize: '1rem',
+    flexShrink: 0,
+  },
+  statusPill: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '7px',
+    padding: '6px 14px',
+    borderRadius: '999px',
+    fontSize: '0.74rem',
+    fontWeight: 700,
+    letterSpacing: '0.06em',
+  },
+  statusDot: {
+    width: '7px',
+    height: '7px',
+    borderRadius: '50%',
+  },
+  actions: {
+    display: 'flex',
+    gap: '8px',
+    flexWrap: 'wrap',
+  },
+  smallBtn: {
+    padding: '7px 16px',
+    fontSize: '0.84rem',
+    borderRadius: '999px',
+  },
+};
